@@ -10,9 +10,10 @@ def parse_line(line):
 def return_data():
     total_data = []
     for line in open("auth.log"):
-        print(parse_line(line)) #to be deleted after finishing parsing.py
         
-        if line is not None:
-            total_data.append(line)
+        if parse_line(line) is not None:
+            total_data.append(parse_line(line))
 
     return total_data
+
+return_data()
