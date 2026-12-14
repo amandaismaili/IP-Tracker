@@ -12,7 +12,6 @@ def find_attackers(events, max_failures=5, window_seconds=120):
         curr_time = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M:%S")
 
         index = i - 1
-        
 
         if(status == "SUCCESS"): continue
         count = 1
@@ -36,8 +35,7 @@ def find_attackers(events, max_failures=5, window_seconds=120):
 
             index -= 1
 
-
     return dangerous_ips
 
-data = return_data()
-print(find_attackers(data))
+data = return_data("auth.log")
+print(list(find_attackers(data)))
