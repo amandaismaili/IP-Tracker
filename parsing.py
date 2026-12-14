@@ -7,13 +7,13 @@ def parse_line(line):
     except Exception:
         return None
 
-def return_data():
+def return_data(filename):
     total_data = []
-    for line in open("auth.log"):
+    for line in open(filename):
         
         if parse_line(line) is not None:
             total_data.append(parse_line(line))
 
-    return total_data
+    return total_data  #returns a list
 
-return_data()
+return_data("auth.log")
