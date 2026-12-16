@@ -35,7 +35,8 @@ def find_attackers(events, max_failures=5, window_seconds=120):
 
             index -= 1
 
-    return dangerous_ips
+    return list(dangerous_ips)
 
-data = return_data("auth.log")
-print(list(find_attackers(data)))
+if __name__ == "__main__":
+    data = return_data("auth.log")
+    print(find_attackers(data))
