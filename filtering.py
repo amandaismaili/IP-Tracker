@@ -5,7 +5,8 @@ from datetime import datetime
 #must sort file later
 #must find a better way to save data
 
-def find_attackers(events, max_failures=5, window_seconds=120):
+def find_attackers(events_list, max_failures=5, window_seconds=120):
+    events = sorted(events_list, key = lambda t: datetime.strptime(t[0] + " " + t[1], "%Y-%m-%d %H:%M:%S"))
     dangerous_ips = set()
     for i in range(len(events)):
         date, time, status, user, ip = events[i]
@@ -31,7 +32,10 @@ def find_attackers(events, max_failures=5, window_seconds=120):
                 count += 1
 
                 if(count >= max_failures):
-                    dangerous_ips.add(ip2)
+                    new_list = []
+                    new_list.append(ip2)
+                    new_list.append(user2)
+                    dangerous_ips.add(tuple(new_list))
 
             index -= 1
 
