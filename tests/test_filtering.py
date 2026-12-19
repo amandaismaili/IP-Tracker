@@ -32,7 +32,7 @@ def test_find_attackers_some_attacks(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == ['234.51.511.33']
+    assert returned_val == [('234.51.511.33', 'mariaslz')]
 
 
 def test_exactly_five_failures(tmp_path):
@@ -49,7 +49,7 @@ def test_exactly_five_failures(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == ['234.51.511.33']
+    assert returned_val == [('234.51.511.33', 'mariaslz')]
 
 
 def test_exaclty_four_failures(tmp_path):
@@ -101,7 +101,7 @@ def test_interleaved(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == ['234.51.511.33']
+    assert returned_val == [('234.51.511.33', 'mariaslz')]
 
 
 def test_two_attackers(tmp_path):
@@ -123,7 +123,7 @@ def test_two_attackers(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == sorted(['234.51.511.33', '114.57.111.23'])
+    assert returned_val == sorted([('234.51.511.33', 'mariaslz'), ('114.57.111.23', 'noahpattr')])
 
 
 def test_120_sec_apart(tmp_path):
@@ -157,7 +157,7 @@ def test_119_sec_apart(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == ['234.51.511.33']
+    assert returned_val == [('234.51.511.33', 'mariaslz')]
 
 
 def test_over_midnight(tmp_path):
@@ -167,11 +167,11 @@ def test_over_midnight(tmp_path):
         "2026-12-22 23:59:09 FAILED user=mariaslz ip=234.51.511.33\n"
         "2026-12-22 23:59:35 FAILED user=mariaslz ip=234.51.511.33\n"
         "2026-12-22 23:59:48 FAILED user=mariaslz ip=234.51.511.33\n"
-        "2026-12-22 00:00:02 FAILED user=mariaslz ip=234.51.511.33\n"
-        "2026-12-22 00:00:16 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-23 00:00:02 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-23 00:00:16 FAILED user=mariaslz ip=234.51.511.33\n"
     )
 
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == ['234.51.511.33']
+    assert returned_val == [('234.51.511.33', 'mariaslz')]
