@@ -21,7 +21,8 @@ def test_find_attackers_no_attacks(tmp_path):
 def test_find_attackers_some_attacks(tmp_path):
     test_file = tmp_path / "logswithattackerstest.log"
 
-    test_file.write_text("2026-12-19 03:55:33 FAILED user=mariaslz ip=234.51.511.33\n"
+    test_file.write_text(
+        "2026-12-19 03:55:33 FAILED user=mariaslz ip=234.51.511.33\n"
         "2026-12-19 03:55:34 FAILED user=mariaslz ip=234.51.511.33\n"
         "2026-12-19 03:55:35 FAILED user=mariaslz ip=234.51.511.33\n"
         "2026-12-19 03:55:40 FAILED user=mariaslz ip=234.51.511.33\n"
@@ -32,7 +33,7 @@ def test_find_attackers_some_attacks(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [('234.51.511.33', 'mariaslz')]
+    assert returned_val == [(('234.51.511.33', 'mariaslz'), (6, '2026-12-19', '03:55:33'))]
 
 
 def test_exactly_five_failures(tmp_path):
@@ -49,7 +50,7 @@ def test_exactly_five_failures(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [('234.51.511.33', 'mariaslz')]
+    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-19', '03:56:05'))]
 
 
 def test_exaclty_four_failures(tmp_path):
@@ -101,7 +102,7 @@ def test_interleaved(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [('234.51.511.33', 'mariaslz')]
+    assert returned_val == [(('234.51.511.33', 'mariaslz'),(5, '2026-12-19', '03:56:05'))]
 
 
 def test_two_attackers(tmp_path):
@@ -123,7 +124,7 @@ def test_two_attackers(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == sorted([('234.51.511.33', 'mariaslz'), ('114.57.111.23', 'noahpattr')])
+    assert returned_val == sorted([(('234.51.511.33', 'mariaslz'), (5, '2026-12-19', '03:56:05')), (('114.57.111.23', 'noahpattr'), (5, '2026-12-19', '03:56:07'))])
 
 
 def test_120_sec_apart(tmp_path):
@@ -157,7 +158,7 @@ def test_119_sec_apart(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [('234.51.511.33', 'mariaslz')]
+    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-22', '11:22:00'))]
 
 
 def test_over_midnight(tmp_path):
@@ -174,4 +175,4 @@ def test_over_midnight(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [('234.51.511.33', 'mariaslz')]
+    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-22', '23:59:09'))]
