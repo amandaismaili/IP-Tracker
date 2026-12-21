@@ -1,6 +1,13 @@
 from parsing import return_data
 from datetime import datetime
-#return_data function will return a list of tuples, where each tuple contains the data
+from dataclasses import dataclass, replace
+
+@dataclass(frozen = True)
+class Alert:
+    ip: str
+    username: str
+    failure_count: int
+    first_seen: datetime
 
 
 def find_attackers(events_list, max_failures=5, window_seconds=120):
@@ -12,7 +19,7 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
 
     for i in range(len(events)):
         date, time, status, user, ip = events[i]
-        curr_time = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M:%S")
+        curr_time = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M:%S") #datetime obj for time of the current log
 
         index = i - 1
 
@@ -20,15 +27,14 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
 
         #data to save if the user is being attacked
         count = 1
-        earliest_time = time
-        earliest_date = date
+        earliest_seen = curr_time
 
 
         while(index >= 0):
 
             date2, time2, status2, user2, ip2 = events[index]
  
-            last_time = datetime.strptime(f"{date2} {time2}", "%Y-%m-%d %H:%M:%S")
+            last_time = datetime.strptime(f"{date2} {time2}", "%Y-%m-%d %H:%M:%S") #datetime obj for time of the log at current loop iteration
 
             difference = curr_time - last_time
             total_seconds = difference.total_seconds()
@@ -38,8 +44,7 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
 
             elif(ip2 == ip and status2 == "FAILED" and user == user2):
                 count += 1
-                earliest_time = time2
-                earliest_date = date2
+                earliest_seen = last_time
 
             index -= 1
 
@@ -47,16 +52,16 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
             key = (ip, user)
             
             if(key not in dangerous_ips):
-                dangerous_ips[key] = (count, earliest_date, earliest_time)
+                dangerous_ips[key] = Alert(ip, user, count, earliest_seen)
             else:
                 stored = dangerous_ips[key]
 
-                if (stored[0] < count):
-                    new_val = (count, stored[1], stored[2])
-                    dangerous_ips[key] = new_val
+                if (stored.failure_count < count):
+                    dangerous_ips[key] = replace(stored, failure_count=count)
 
-    return sorted(list(dangerous_ips.items()))
-    #returns [((ip, username), (count, date, time))]
+    return sorted(dangerous_ips.values(), key = lambda a: (a.ip, a.username))
+    #return value example [Alert(ip='408.54.100.10', username='anyasmith', failure_count=6, first_seen=datetime.datetime(2026, 12, 15, 6, 5, 1))] 
+
 
 
 if __name__ == "__main__":
