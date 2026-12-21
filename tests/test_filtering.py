@@ -1,5 +1,8 @@
 from filtering import find_attackers
 from parsing import return_data
+import datetime
+
+from filtering import Alert
 
 def test_find_attackers_no_attacks(tmp_path):
     test_file = tmp_path / "logsforthetesting.log"
@@ -33,7 +36,7 @@ def test_find_attackers_some_attacks(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [(('234.51.511.33', 'mariaslz'), (6, '2026-12-19', '03:55:33'))]
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=6, first_seen=datetime.datetime(2026, 12, 19, 3, 55, 33))]
 
 
 def test_exactly_five_failures(tmp_path):
@@ -50,7 +53,8 @@ def test_exactly_five_failures(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-19', '03:56:05'))]
+    #assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-19', '03:56:05'))]
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 56, 5))]
 
 
 def test_exaclty_four_failures(tmp_path):
@@ -102,7 +106,7 @@ def test_interleaved(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [(('234.51.511.33', 'mariaslz'),(5, '2026-12-19', '03:56:05'))]
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 56, 5))]
 
 
 def test_two_attackers(tmp_path):
@@ -123,8 +127,10 @@ def test_two_attackers(tmp_path):
 
     data = return_data(test_file)
     returned_val = find_attackers(data)
+    must_return = [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 56, 5)), 
+                   Alert(ip='114.57.111.23', username='noahpattr', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 56, 7))]
 
-    assert returned_val == sorted([(('234.51.511.33', 'mariaslz'), (5, '2026-12-19', '03:56:05')), (('114.57.111.23', 'noahpattr'), (5, '2026-12-19', '03:56:07'))])
+    assert returned_val == sorted(must_return, key = lambda a : (a.ip, a.username))
 
 
 def test_120_sec_apart(tmp_path):
@@ -158,7 +164,7 @@ def test_119_sec_apart(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-22', '11:22:00'))]
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 22, 11, 22, 0))]
 
 
 def test_over_midnight(tmp_path):
@@ -175,4 +181,4 @@ def test_over_midnight(tmp_path):
     data = return_data(test_file)
     returned_val = find_attackers(data)
 
-    assert returned_val == [(('234.51.511.33', 'mariaslz'), (5, '2026-12-22', '23:59:09'))]
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 22, 23, 59, 9))]
