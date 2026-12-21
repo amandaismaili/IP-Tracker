@@ -16,7 +16,7 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
 
         index = i - 1
 
-        if(status == "SUCCESS"): continue
+        if(status != "FAILED"): continue
 
         #data to save if the user is being attacked
         count = 1
