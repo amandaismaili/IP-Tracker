@@ -50,18 +50,18 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
 
         if(count >= max_failures):
             key = (ip, user)
-            
+
             if(key not in dangerous_ips):
                 dangerous_ips[key] = Alert(ip, user, count, earliest_seen)
             else:
                 stored = dangerous_ips[key]
 
+                #largest count seen in one window
                 if (stored.failure_count < count):
                     dangerous_ips[key] = replace(stored, failure_count=count)
 
     return sorted(dangerous_ips.values(), key = lambda a: (a.ip, a.username))
     #return value example [Alert(ip='408.54.100.10', username='anyasmith', failure_count=6, first_seen=datetime.datetime(2026, 12, 15, 6, 5, 1))] 
-
 
 
 if __name__ == "__main__":
