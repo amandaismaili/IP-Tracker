@@ -182,3 +182,89 @@ def test_over_midnight(tmp_path):
     returned_val = find_attackers(data)
 
     assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 22, 23, 59, 9))]
+
+
+def test_eight_failure_burst(tmp_path):
+    test_file = tmp_path / "eightburst.log"
+
+    test_file.write_text(
+        "2026-12-19 03:55:30 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:31 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:32 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:33 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:34 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:35 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:36 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:37 FAILED user=mariaslz ip=234.51.511.33\n"
+        )
+
+    data = return_data(test_file)
+    returned_val = find_attackers(data)
+
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=8, first_seen=datetime.datetime(2026, 12, 19, 3, 55, 30))]
+
+
+def test_long_burst_keeps_first_seen(tmp_path):
+    test_file = tmp_path / "longburst.log"
+
+    test_file.write_text(
+        "2026-12-19 03:00:00 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:00:10 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:00:20 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:00:30 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:00:40 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:05 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:06 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:07 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:08 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:09 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:10 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:02:11 FAILED user=mariaslz ip=234.51.511.33\n"
+        )
+
+    data = return_data(test_file)
+    returned_val = find_attackers(data)
+
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=10, first_seen=datetime.datetime(2026, 12, 19, 3, 0, 0))]
+
+
+def test_same_ip_two_accounts(tmp_path):
+    test_file = tmp_path / "twoaccounts.log"
+
+    test_file.write_text(
+        "2026-12-19 03:55:30 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:31 FAILED user=timmari ip=234.51.511.33\n"
+        "2026-12-19 03:55:32 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:33 FAILED user=timmari ip=234.51.511.33\n"
+        "2026-12-19 03:55:34 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:35 FAILED user=timmari ip=234.51.511.33\n"
+        "2026-12-19 03:55:36 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:37 FAILED user=timmari ip=234.51.511.33\n"
+        "2026-12-19 03:55:38 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:39 FAILED user=timmari ip=234.51.511.33\n"
+        )
+
+    data = return_data(test_file)
+    returned_val = find_attackers(data)
+
+    assert returned_val == [
+        Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 55, 30)),
+        Alert(ip='234.51.511.33', username='timmari', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 55, 31)),
+    ]
+
+
+def test_shuffled_order(tmp_path):
+    test_file = tmp_path / "shuffled.log"
+
+    test_file.write_text(
+        "2026-12-19 03:55:34 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:30 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:33 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:31 FAILED user=mariaslz ip=234.51.511.33\n"
+        "2026-12-19 03:55:32 FAILED user=mariaslz ip=234.51.511.33\n"
+        )
+
+    data = return_data(test_file)
+    returned_val = find_attackers(data)
+
+    assert returned_val == [Alert(ip='234.51.511.33', username='mariaslz', failure_count=5, first_seen=datetime.datetime(2026, 12, 19, 3, 55, 30))]
