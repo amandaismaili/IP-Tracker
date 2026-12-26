@@ -1,13 +1,7 @@
 from parsing import return_data
 from datetime import datetime
 from dataclasses import dataclass, replace
-
-@dataclass(frozen = True)
-class Alert:
-    ip: str
-    username: str
-    failure_count: int
-    first_seen: datetime
+from alert import Alert
 
 
 def find_attackers(events_list, max_failures=5, window_seconds=120):
