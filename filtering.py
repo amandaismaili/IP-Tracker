@@ -1,6 +1,6 @@
-from parsing import return_data
+from parsing import parsed_data
 from datetime import datetime
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from alert import Alert
 
 
@@ -55,9 +55,4 @@ def find_attackers(events_list, max_failures=5, window_seconds=120):
                     dangerous_ips[key] = replace(stored, failure_count=count)
 
     return sorted(dangerous_ips.values(), key = lambda a: (a.ip, a.username))
-    #return value example [Alert(ip='408.54.100.10', username='anyasmith', failure_count=6, first_seen=datetime.datetime(2026, 12, 15, 6, 5, 1))] 
-
-
-if __name__ == "__main__":
-    data = return_data("auth.log")
-    print(find_attackers(data))
+    #return value example: [Alert(ip='408.54.100.10', username='anyasmith', failure_count=6, first_seen=datetime.datetime(2026, 12, 15, 6, 5, 1))] 
