@@ -17,8 +17,7 @@ def return_data(filename):
 
         else:
             garbage += 1
-
-    print(f"Not parsed: {garbage}")
+            
     return total_data  #returns a list
 
-return_data("auth.log")
+parsed_data = return_data("auth.log") #parsed data is a group of tuples
