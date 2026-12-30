@@ -7,7 +7,6 @@ from parsing import parsed_data
 from storage import save_alerts
 
 
-
 async def main():
     alerts = find_attackers(parsed_data)
 
